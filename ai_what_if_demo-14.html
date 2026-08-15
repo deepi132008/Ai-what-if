@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI What-If — Disaster Impact & Response Simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#0b1020;color:#eef2ff}
+header{padding:20px 28px;border-bottom:1px solid #26304b;background:#10172b;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:22px}.tag{font-size:12px;padding:7px 10px;border-radius:20px;background:#1c2744;color:#9fb5ff}
+main{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 72px)}
+aside{padding:24px;background:#0e1528;border-right:1px solid #26304b}
+label{display:block;font-size:13px;color:#aab4d0;margin:16px 0 7px}
+select,input,button{width:100%;padding:12px;border-radius:9px;border:1px solid #34405f;background:#151e36;color:white}
+button{margin-top:18px;background:#5865f2;border:0;font-weight:700;cursor:pointer}
+button:hover{background:#6b76ff}
+section{padding:24px;display:grid;grid-template-columns:1.45fr .8fr;gap:20px}
+.card{background:#111a30;border:1px solid #273451;border-radius:14px;padding:18px;box-shadow:0 10px 30px #0003}
+.map{position:relative;min-height:500px;overflow:hidden;background:
+linear-gradient(30deg,transparent 47%,#25324e 48%,#25324e 50%,transparent 51%),
+linear-gradient(120deg,transparent 48%,#263654 49%,#263654 51%,transparent 52%),
+#16233a}
+.map:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:42px 42px}
+.zone{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.red{width:210px;height:210px;background:#ef444455;border:2px solid #ef4444;left:29%;top:23%}
+.orange{width:150px;height:150px;background:#f59e0b55;border:2px solid #f59e0b;left:48%;top:50%}
+.yellow{width:105px;height:105px;background:#eab30855;border:2px solid #eab308;left:15%;top:57%}
+.pin{position:absolute;width:12px;height:12px;border-radius:50%;background:white;box-shadow:0 0 0 4px #5865f266}
+.p1{left:43%;top:37%}.p2{left:61%;top:61%}.p3{left:23%;top:68%}.p4{left:67%;top:34%}
+.legend{position:absolute;bottom:15px;left:15px;background:#0c1427e8;padding:12px;border-radius:10px;font-size:12px}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.lr{background:#ef4444}.lo{background:#f59e0b}.ly{background:#eab308}
+h2{font-size:17px;margin:0 0 14px}.metric{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #25304a;font-size:14px}.metric b{color:#fff}
+.badge{padding:4px 8px;border-radius:6px;font-size:11px;background:#ef444422;color:#ff8e8e}
+.action{padding:12px;border-left:3px solid #5865f2;background:#151e36;border-radius:7px;margin:9px 0;font-size:13px}
+.small{font-size:12px;color:#9eabc7}.status{margin-top:15px;color:#82f2ae;font-size:13px}
+@media(max-width:850px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid #26304b}section{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>AI WHAT-IF <span class="small">| Intelligent Disaster Impact & Response Simulator</span></h1><div class="tag">STACK SMASHERS • HACKFUSION</div></header>
+<main>
+<aside>
+<h2>Run a scenario</h2>
+<label>Disaster type</label>
+<select id="disaster"><option>Flood</option><option>Earthquake</option><option>Fire</option><option>Landslide</option></select>
+<label>Affected area</label>
+<select id="area"><option>Chennai — Adyar Zone</option><option>Chennai — Velachery</option><option>Chennai — Tambaram</option></select>
+<label>Severity</label>
+<input id="severity" type="range" min="1" max="5" value="4"><div class="small">Level <span id="sv">4</span>/5</div>
+<button onclick="simulate()">▶ Run AI Simulation</button>
+<div class="status" id="status">● Ready for simulation</div>
+</aside>
+<section>
+<div class="card map"><h2>Interactive Risk & Impact Map</h2>
+<div class="zone red" id="z1">HIGH RISK</div><div class="zone orange" id="z2">MEDIUM</div><div class="zone yellow" id="z3">LOW</div>
+<div class="pin p1" title="Hospital"></div><div class="pin p2" title="School"></div><div class="pin p3" title="Road"></div><div class="pin p4" title="Hospital"></div>
+<div class="legend"><span class="lr"></span>High &nbsp; <span class="lo"></span>Medium &nbsp; <span class="ly"></span>Low</div>
+</div>
+<div>
+<div class="card"><h2>AI Impact Prediction</h2>
+<div class="metric"><span>People at risk</span><b id="people">12,480</b></div>
+<div class="metric"><span>Critical roads</span><b id="roads">8</b></div>
+<div class="metric"><span>Hospitals at risk</span><b id="hosp">3</b></div>
+<div class="metric"><span>Schools at risk</span><b id="schools">7</b></div>
+<div class="metric"><span>Overall risk</span><span class="badge" id="risk">HIGH</span></div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Priority Response Plan</h2>
+<div class="action">1. Evacuate high-risk population zones first.</div>
+<div class="action">2. Keep the highlighted hospital access routes clear.</div>
+<div class="action">3. Redirect emergency vehicles through safer alternative roads.</div>
+<div class="action">4. Prioritize rescue resources for high-impact assets.</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+const sev=document.getElementById('severity'); sev.oninput=()=>document.getElementById('sv').textContent=sev.value;
+function simulate(){
+ let s=+sev.value, d=document.getElementById('disaster').value;
+ document.getElementById('status').textContent='● Simulation complete — '+d+' scenario analyzed';
+ document.getElementById('people').textContent=(5200+s*1820).toLocaleString();
+ document.getElementById('roads').textContent=3+s;
+ document.getElementById('hosp').textContent=Math.max(1,Math.round(s*.8));
+ document.getElementById('schools').textContent=2+s*2;
+ document.getElementById('risk').textContent=s>=4?'HIGH':s>=3?'MEDIUM':'LOW';
+ document.getElementById('risk').style.color=s>=4?'#ff8e8e':s>=3?'#ffd27a':'#9dffbf';
+}
+</script>
+</body></html>
